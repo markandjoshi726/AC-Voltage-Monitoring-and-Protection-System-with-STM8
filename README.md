@@ -23,7 +23,7 @@ cc -std=c99 -Wall -Wextra test_host.c -o test_host
 ./test_host
 ```
 
-[The test](test_host.c) calls the firmware functions with a simulated GPIOA register. It checks monotonic conversion across all 1,024 ADC codes, the conversion endpoints, relay selection and the 239, 240, 245 and 246 V boundaries. It does not exercise ADC hardware, physical relay timing or electrical protection.
+[The test](test_host.c) calls the firmware functions with simulated GPIO registers. It checks all 256 segment patterns, monotonic conversion across all 1,024 ADC codes, the conversion endpoints, relay selection and the 239, 240, 245 and 246 V boundaries. It does not exercise ADC hardware, physical relay timing or electrical protection.
 
 ## Build in IAR
 
@@ -31,8 +31,8 @@ Use **IAR Embedded Workbench for STM8**, not IAR for ARM. Create a new project w
 
 ## Assumptions needing verification
 
-- The example assumes **STM8S003F3P6**, which the report does not conclusively identify.
-- Pin assignments are **examples**, not verified from the source schematic. ADC PD2/AIN3, relays PA1/PA2, segment A PA3, B/C PB4/PB5, D/E/F/G/DP PC3-PC7, digit selects PD4/PD5/PD6.
+- The KiCad design identifies IC3 as STM8S003F3P. The register definitions still require target verification.
+- Schematic mapping checked against the exported netlist: voltage sense PD2, relay outputs PA1 and PA2, digit selects PD4 through PD6. Segments A through G map to PC7, PC6, PC5, PC3, PB4, PB5 and PD3. PA3 drives the decimal point. PC4 is reserved for a separate analog signal.
 - The display is assumed common-anode, active-low segments, active-high digit selection. Relay drive is assumed active high.
 - ADC reference is assumed 5.0 V and must be measured/calibrated.
 - The report gives the voltage divider ratio as 0.0105, and the example approximates RMS using peak / sqrt(2). This is accurate only when the sensed rectified DC tracks the AC peak, waveform is sinusoidal and filtering/calibration are appropriate. Average samples alone do not compute true RMS.
