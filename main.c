@@ -13,16 +13,19 @@ static void gpio_init(void) {
   relays_off();
   GPIOA->ODR |= PIN3;
   GPIOB->ODR |= PIN4|PIN5;
-  GPIOC->ODR |= PIN3|PIN4|PIN5|PIN6|PIN7;
+  GPIOC->ODR |= PIN3|PIN5|PIN6|PIN7;
+  GPIOD->ODR |= PIN3; /* segment G off */
+  GPIOC->DDR &= (uint8_t)~PIN4; /* secondary analog input */
+  GPIOC->CR1 &= (uint8_t)~PIN4;
   GPIOD->ODR &= (uint8_t)~(DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN);
   GPIOA->DDR |= PIN1|PIN2|PIN3;
   GPIOA->CR1 |= PIN1|PIN2|PIN3;
   GPIOB->DDR |= PIN4|PIN5;
   GPIOB->CR1 |= PIN4|PIN5;
-  GPIOC->DDR |= PIN3|PIN4|PIN5|PIN6|PIN7;
-  GPIOC->CR1 |= PIN3|PIN4|PIN5|PIN6|PIN7;
-  GPIOD->DDR |= DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN;
-  GPIOD->CR1 |= DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN;
+  GPIOC->DDR |= PIN3|PIN5|PIN6|PIN7;
+  GPIOC->CR1 |= PIN3|PIN5|PIN6|PIN7;
+  GPIOD->DDR |= PIN3|DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN;
+  GPIOD->CR1 |= PIN3|DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN;
   GPIOD->DDR &= (uint8_t)~PIN2; /* AIN3 input */
   GPIOD->CR1 &= (uint8_t)~PIN2;
 }
@@ -79,14 +82,14 @@ static void digits_off(void) {
   GPIOD->ODR &= (uint8_t)~(DIGIT1_PIN|DIGIT2_PIN|DIGIT3_PIN);
 }
 static void set_segments(uint8_t pattern) {
-  segment(GPIOA,PIN3,pattern&0x01U);
-  segment(GPIOB,PIN4,pattern&0x02U);
-  segment(GPIOB,PIN5,pattern&0x04U);
-  segment(GPIOC,PIN3,pattern&0x08U);
-  segment(GPIOC,PIN4,pattern&0x10U);
-  segment(GPIOC,PIN5,pattern&0x20U);
-  segment(GPIOC,PIN6,pattern&0x40U);
-  segment(GPIOC,PIN7,pattern&0x80U);
+  segment(GPIOC,PIN7,pattern&0x01U); /* A */
+  segment(GPIOC,PIN6,pattern&0x02U); /* B */
+  segment(GPIOC,PIN5,pattern&0x04U); /* C */
+  segment(GPIOC,PIN3,pattern&0x08U); /* D */
+  segment(GPIOB,PIN4,pattern&0x10U); /* E */
+  segment(GPIOB,PIN5,pattern&0x20U); /* F */
+  segment(GPIOD,PIN3,pattern&0x40U); /* G */
+  segment(GPIOA,PIN3,pattern&0x80U); /* decimal point */
 }
 static void display_digit(uint8_t n,uint8_t value) {
   volatile uint16_t i;
