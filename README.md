@@ -1,8 +1,10 @@
-# AC voltage monitoring, STM8 Embedded C example
+# STM8 AC voltage monitor and relay controller
 
-Included files: `main.c` and `config.h`.
+An Embedded C reconstruction of the control logic from my Dazzle Robotics project. The firmware averages 32 ADC samples, estimates the AC voltage and multiplexes a three-digit display. The source follows chapters 3.2 and 4.2 of my project report. The original production source and verified board pinout are not included.
 
-This example follows the user's major project report (Chapter 3.2 and Chapter 4.2). It implements ADC polling, voltage scaling, three-digit display multiplexing, and these two-relay rules:
+**Educational example only.** The controller may be at mains potential. Use the desktop checks below without connecting hardware. See [critical safety](#critical-safety) before considering any physical setup.
+
+## Relay logic
 
 | Estimated AC voltage | Relay 1 | Relay 2 |
 |---|---|---|
@@ -10,9 +12,22 @@ This example follows the user's major project report (Chapter 3.2 and Chapter 4.
 | 240 through 245 V | ON | OFF |
 | Above 245 V | OFF | OFF |
 
+On an ADC timeout, the firmware disables both relays and displays 000. A successful zero reading follows the below-240 V rule. The display alone cannot distinguish the two cases.
+
+## Run the desktop checks
+
+From the repository root with a C99 compiler, run
+
+```sh
+cc -std=c99 -Wall -Wextra test_host.c -o test_host
+./test_host
+```
+
+[The test](test_host.c) calls the firmware functions with a simulated GPIOA register. It checks monotonic conversion across all 1,024 ADC codes, the conversion endpoints, relay selection and the 239, 240, 245 and 246 V boundaries. It does not exercise ADC hardware, physical relay timing or electrical protection.
+
 ## Build in IAR
 
-Use **IAR Embedded Workbench for STM8**, not IAR for ARM. Create a new project with the precise target device and add `main.c` to the project. Keep `config.h` in the same directory. IAR generates its own `.ewp` and `.eww` project/workspace files.
+Use **IAR Embedded Workbench for STM8**, not IAR for ARM. Create a new project with the precise target device and add only [main.c](main.c) to the project. Exclude the desktop test. Keep [config.h](config.h) in the same directory. IAR generates its own `.ewp` and `.eww` project/workspace files.
 
 ## Assumptions needing verification
 
