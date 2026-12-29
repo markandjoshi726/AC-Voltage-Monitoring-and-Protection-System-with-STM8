@@ -1,0 +1,22 @@
+name: STM8 host tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile desktop harness
+        run: cc -std=c99 -Wall -Wextra test_host.c -o test_host
+      - name: Check display, ADC conversion and relay thresholds
+        run: ./test_host
