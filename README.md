@@ -1,5 +1,7 @@
 # STM8 AC voltage monitor and dual-relay controller
 
+[![STM8 host tests](https://github.com/markandjoshi726/stm8-ac-voltage-monitor/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/markandjoshi726/stm8-ac-voltage-monitor/actions/workflows/verification.yml)
+
 I designed a two-layer PCB for an AC voltage switch during my internship at Dazzle Robotics. An STM8S003F3P reads the voltage-sensing circuit, drives a three-digit display and selects one of two relays according to the estimated line voltage.
 
 | Display side | Relay and supply side |
